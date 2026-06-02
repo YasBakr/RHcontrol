@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SmartPonto — Painel RH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/sp-theme.css">
+</head>
+<body>
+<div class="sp-layout">
+
+  <aside class="sp-sidebar">
+    <div class="sp-sidebar__brand">
+      <div class="sp-sidebar__logo">⏱️</div>
+      <div>
+        <div class="sp-sidebar__name">SmartPonto</div>
+        <div class="sp-sidebar__sub">Painel RH</div>
+      </div>
+    </div>
+    <nav class="sp-sidebar__nav">
+      <div class="sp-nav-section">Principal</div>
+      <div class="sp-nav-item active" data-section="dashboard">
+        <span class="material-symbols-rounded">dashboard</span>
+        <span class="sp-nav-label">Dashboard</span>
+      </div>
+      <div class="sp-nav-section">Gestão</div>
+      <div class="sp-nav-item" data-section="funcionarios">
+        <span class="material-symbols-rounded">group</span>
+        <span class="sp-nav-label">Funcionários</span>
+      </div>
+      <div class="sp-nav-item" data-section="registros">
+        <span class="material-symbols-rounded">schedule</span>
+        <span class="sp-nav-label">Registros de Ponto</span>
+      </div>
+      <div class="sp-nav-item" data-section="relatorios">
+        <span class="material-symbols-rounded">bar_chart</span>
+        <span class="sp-nav-label">Relatórios</span>
+      </div>
+      <div class="sp-nav-section">Financeiro</div>
+      <div class="sp-nav-item" data-section="holerites">
+        <span class="material-symbols-rounded">receipt_long</span>
+        <span class="sp-nav-label">Holerites</span>
+      </div>
+      <div class="sp-nav-item" data-section="beneficios">
+        <span class="material-symbols-rounded">redeem</span>
+        <span class="sp-nav-label">Benefícios</span>
+      </div>
+      <div class="sp-nav-section">Solicitações</div>
+      <div class="sp-nav-item" data-section="solicitacoes">
+        <span class="material-symbols-rounded">pending_actions</span>
+        <span class="sp-nav-label">Solicitações</span>
+      </div>
+      <div class="sp-nav-item" data-section="justificativas">
+        <span class="material-symbols-rounded">description</span>
+        <span class="sp-nav-label">Justificativas</span>
+      </div>
+      <div class="sp-nav-section">Sistema</div>
+      <div class="sp-nav-item" data-section="notificacoes">
+        <span class="material-symbols-rounded">notifications</span>
+        <span class="sp-nav-label">Notificações</span>
+      </div>
+      <div class="sp-nav-item" data-section="configuracoes">
+        <span class="material-symbols-rounded">settings</span>
+        <span class="sp-nav-label">Configurações</span>
+      </div>
+    </nav>
+    <div class="sp-sidebar__footer">
+      <div class="sp-sidebar__user">
+        <div class="sp-sidebar__avatar" id="sb-avatar">A</div>
+        <div>
+          <div id="sb-nome" style="font-weight:600;font-size:13px">Admin</div>
+          <div id="sb-nivel" style="font-size:11px;opacity:.6">admin</div>
+        </div>
+        <button class="sp-sidebar__logout" onclick="SP.logout()" title="Sair">
+          <span class="material-symbols-rounded">logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div id="sp-overlay" class="sp-overlay"></div>
+
+  <div class="sp-main">
+    <div class="sp-topbar">
+      <button class="sp-hamburger" id="sp-hamburger">
+        <span class="material-symbols-rounded">menu</span>
+      </button>
+      <div class="sp-topbar__title">Dashboard</div>
+      <div class="sp-topbar__badge">
+        <span class="material-symbols-rounded">notifications</span>
+        <div class="badge-dot" id="notif-badge" style="display:none">0</div>
+      </div>
+    </div>
+
+    <div class="sp-content">
+
+      <!-- DASHBOARD -->
+      <div class="sp-section active" id="sec-dashboard">
+        <div class="sp-kpi-grid">
+          <div class="sp-kpi">
+            <div class="sp-kpi__icon"><span class="material-symbols-rounded">group</span></div>
+            <div><div class="sp-kpi__val" id="kpi-total">—</div><div class="sp-kpi__label">Funcionários Ativos</div></div>
+          </div>
+          <div class="sp-kpi">
+            <div class="sp-kpi__icon"><span class="material-symbols-rounded">how_to_reg</span></div>
+            <div><div class="sp-kpi__val" id="kpi-presentes">—</div><div class="sp-kpi__label">Presentes Hoje</div></div>
+          </div>
+          <div class="sp-kpi">
+            <div class="sp-kpi__icon"><span class="material-symbols-rounded">person_off</span></div>
+            <div><div class="sp-kpi__val" id="kpi-ausentes">—</div><div class="sp-kpi__label">Ausentes Hoje</div></div>
+          </div>
+          <div class="sp-kpi">
+            <div class="sp-kpi__icon"><span class="material-symbols-rounded">pending_actions</span></div>
+            <div><div class="sp-kpi__val" id="kpi-pendentes">—</div><div class="sp-kpi__label">Solicitações Pendentes</div></div>
+          </div>
+        </div>
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Presenças de Hoje</span>
+            <span id="dashboard-data" style="font-size:13px;color:#888"></span>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Funcionário</th><th>Entrada</th><th>Almoço</th><th>Retorno</th><th>Saída</th><th>Status</th></tr></thead>
+              <tbody id="tbody-presencas"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUNCIONÁRIOS -->
+      <div class="sp-section" id="sec-funcionarios">
+        <div class="sp-search-bar">
+          <div class="sp-search-input-wrap">
+            <i class="material-symbols-rounded">search</i>
+            <input id="busca-func" class="sp-search-input" placeholder="Buscar por nome, CPF ou cargo...">
+          </div>
+          <select id="filtro-depto" class="sp-input" style="max-width:200px">
+            <option value="">Todos os departamentos</option>
+          </select>
+          <select id="filtro-ativo" class="sp-input" style="max-width:150px">
+            <option value="1">Ativos</option>
+            <option value="0">Demitidos</option>
+            <option value="">Todos</option>
+          </select>
+          <button class="sp-btn sp-btn--primary" onclick="abrirModalNovo()">
+            <span class="material-symbols-rounded">person_add</span> Novo Funcionário
+          </button>
+        </div>
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-table-wrap">
+            <table class="sp-table" id="tabela-funcionarios">
+              <thead><tr>
+                <th>Nome</th><th>CPF</th><th>Cargo</th><th>Departamento</th>
+                <th>Turno</th><th>Admissão</th><th>Status</th><th>Ações</th>
+              </tr></thead>
+              <tbody id="tbody-funcionarios">
+                <tr><td colspan="8" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTROS -->
+      <div class="sp-section" id="sec-registros">
+        <div class="sp-search-bar">
+          <input type="date" id="filtro-data" class="sp-input" style="max-width:170px">
+          <select id="filtro-func-reg" class="sp-input" style="max-width:220px">
+            <option value="">Todos os funcionários</option>
+          </select>
+          <select id="filtro-tipo-reg" class="sp-input" style="max-width:160px">
+            <option value="">Todos os tipos</option>
+            <option value="entrada">Entrada</option>
+            <option value="saida_almoco">Saída Almoço</option>
+            <option value="retorno_almoco">Retorno</option>
+            <option value="saida">Saída</option>
+          </select>
+          <button class="sp-btn sp-btn--outline" onclick="carregarRegistros()">
+            <span class="material-symbols-rounded">filter_list</span> Filtrar
+          </button>
+          <button class="sp-btn sp-btn--tan" onclick="SP.exportarCSV('tabela-registros','registros.csv')">
+            <span class="material-symbols-rounded">download</span> CSV
+          </button>
+        </div>
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-table-wrap">
+            <table class="sp-table" id="tabela-registros">
+              <thead><tr><th>Funcionário</th><th>Data</th><th>Tipo</th><th>Hora</th><th>Origem</th><th>Obs</th></tr></thead>
+              <tbody id="tbody-registros">
+                <tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px">Selecione um filtro</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RELATÓRIOS -->
+      <div class="sp-section" id="sec-relatorios">
+        <div class="sp-card">
+          <div class="sp-card__header"><span class="sp-card__title">Exportar Relatório de Ponto</span></div>
+          <div class="sp-form-row sp-form-row--3" style="margin-bottom:16px">
+            <div class="sp-form-group">
+              <label class="sp-label">Mês</label>
+              <select id="rel-mes" class="sp-select">
+                <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+                <option value="3">Março</option><option value="4">Abril</option>
+                <option value="5">Maio</option><option value="6">Junho</option>
+                <option value="7">Julho</option><option value="8">Agosto</option>
+                <option value="9">Setembro</option><option value="10">Outubro</option>
+                <option value="11">Novembro</option><option value="12">Dezembro</option>
+              </select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Ano</label>
+              <input id="rel-ano" type="number" class="sp-input" value="2025" min="2020" max="2099">
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Funcionário (opcional)</label>
+              <select id="rel-func" class="sp-select"><option value="">Todos</option></select>
+            </div>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="baixarPlanilha()">
+            <span class="material-symbols-rounded">table_view</span> Baixar Planilha XLSX
+          </button>
+        </div>
+      </div>
+
+      <!-- HOLERITES -->
+      <div class="sp-section" id="sec-holerites">
+        <div class="sp-card">
+          <div class="sp-card__header"><span class="sp-card__title">Gerar Holerite</span></div>
+          <div class="sp-form-row sp-form-row--3" style="margin-bottom:16px">
+            <div class="sp-form-group">
+              <label class="sp-label">Funcionário</label>
+              <select id="hol-func" class="sp-select"><option value="">Selecione...</option></select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Mês</label>
+              <select id="hol-mes" class="sp-select">
+                <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+                <option value="3">Março</option><option value="4">Abril</option>
+                <option value="5">Maio</option><option value="6">Junho</option>
+                <option value="7">Julho</option><option value="8">Agosto</option>
+                <option value="9">Setembro</option><option value="10">Outubro</option>
+                <option value="11">Novembro</option><option value="12">Dezembro</option>
+              </select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Ano</label>
+              <input id="hol-ano" type="number" class="sp-input" value="2025" min="2020" max="2099">
+            </div>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="gerarHolerite()">
+            <span class="material-symbols-rounded">picture_as_pdf</span> Gerar e Baixar PDF
+          </button>
+        </div>
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px"><span class="sp-card__title">Holerites Gerados</span></div>
+          <div class="sp-table-wrap">
+            <table class="sp-table" id="tabela-holerites">
+              <thead><tr><th>Funcionário</th><th>Mês/Ano</th><th>Bruto</th><th>Descontos</th><th>Líquido</th><th>Gerado Em</th><th>PDF</th></tr></thead>
+              <tbody id="tbody-holerites"><tr><td colspan="7" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BENEFÍCIOS -->
+      <div class="sp-section" id="sec-beneficios">
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Benefícios Cadastrados</span>
+            <button class="sp-btn sp-btn--primary sp-btn--sm" onclick="abrirModalBeneficio()">
+              <span class="material-symbols-rounded">add</span> Novo
+            </button>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Nome</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-beneficios"><tr><td colspan="5" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOLICITAÇÕES -->
+      <div class="sp-section" id="sec-solicitacoes">
+        <div class="sp-search-bar">
+          <select id="filtro-sol-status" class="sp-input" style="max-width:160px">
+            <option value="pendente">Pendentes</option>
+            <option value="todas">Todas</option>
+          </select>
+          <button class="sp-btn sp-btn--outline" onclick="carregarSolicitacoes()">
+            <span class="material-symbols-rounded">filter_list</span> Filtrar
+          </button>
+        </div>
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Funcionário</th><th>Tipo</th><th>Período</th><th>Descrição</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-solicitacoes"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUSTIFICATIVAS -->
+      <div class="sp-section" id="sec-justificativas">
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px">
+            <span class="sp-card__title">Justificativas</span>
+            <select id="filtro-just-status" class="sp-input sp-btn--sm" style="max-width:140px" onchange="carregarJustificativas()">
+              <option value="pendente">Pendentes</option>
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Funcionário</th><th>Data Ref.</th><th>Motivo</th><th>Anexo</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-justificativas"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICAÇÕES -->
+      <div class="sp-section" id="sec-notificacoes">
+        <div class="sp-card">
+          <div class="sp-card__header"><span class="sp-card__title">Enviar Notificação</span></div>
+          <div class="sp-form-row sp-form-row--2" style="margin-bottom:12px">
+            <div class="sp-form-group">
+              <label class="sp-label">Destinatário</label>
+              <select id="notif-dest" class="sp-select"><option value="">Todos os funcionários</option></select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Título</label>
+              <input id="notif-titulo" class="sp-input" placeholder="Título da notificação">
+            </div>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-label">Mensagem</label>
+            <textarea id="notif-msg" class="sp-textarea" placeholder="Mensagem..."></textarea>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="enviarNotificacao()">
+            <span class="material-symbols-rounded">send</span> Enviar
+          </button>
+        </div>
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px"><span class="sp-card__title">Histórico</span></div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Data</th><th>Para</th><th>Título</th><th>Mensagem</th></tr></thead>
+              <tbody id="tbody-notificacoes"><tr><td colspan="4" style="text-align:center;color:#aaa;padding:30px">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIGURAÇÕES -->
+      <div class="sp-section" id="sec-configuracoes">
+        <div class="sp-card">
+          <div class="sp-card__header"><span class="sp-card__title">Configurações da Empresa</span></div>
+          <div class="sp-form-row sp-form-row--2">
+            <div class="sp-form-group"><label class="sp-label">Nome da Empresa</label><input id="cfg-nome" class="sp-input"></div>
+            <div class="sp-form-group"><label class="sp-label">CNPJ</label><input id="cfg-cnpj" class="sp-input"></div>
+          </div>
+          <div class="sp-form-group"><label class="sp-label">Endereço</label><input id="cfg-endereco" class="sp-input"></div>
+          <div class="sp-form-row sp-form-row--3">
+            <div class="sp-form-group"><label class="sp-label">SMTP</label><input id="cfg-smtp" class="sp-input"></div>
+            <div class="sp-form-group"><label class="sp-label">Porta</label><input id="cfg-porta" class="sp-input"></div>
+            <div class="sp-form-group"><label class="sp-label">E-mail remetente</label><input id="cfg-email" class="sp-input"></div>
+          </div>
+          <div class="sp-form-row sp-form-row--2">
+            <div class="sp-form-group"><label class="sp-label">Limite H. Extras/semana</label><input id="cfg-extras" type="number" class="sp-input"></div>
+            <div class="sp-form-group"><label class="sp-label">Tolerância (minutos)</label><input id="cfg-tolerancia" type="number" class="sp-input"></div>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="salvarConfiguracoes()">
+            <span class="material-symbols-rounded">save</span> Salvar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO/EDIÇÃO FUNCIONÁRIO -->
+<div id="modal-cadastro" class="sp-modal-backdrop">
+  <div class="sp-modal sp-modal--lg">
+    <div class="sp-modal__header">
+      <span class="sp-modal__title" id="modal-cad-titulo">Novo Funcionário</span>
+      <button class="sp-modal__close" data-close-modal>✕</button>
+    </div>
+    <div class="sp-modal__body" id="modal-cad-body">
+      <input type="hidden" id="cad-id">
+      <div class="sp-tabs" id="tabs-cad-wrap">
+        <div class="sp-tab active" data-tab="0">Dados Pessoais</div>
+        <div class="sp-tab" data-tab="1">Contrato & Turno</div>
+        <div class="sp-tab" data-tab="2">Benefícios</div>
+        <div class="sp-tab" data-tab="3">Familiares</div>
+        <div class="sp-tab" data-tab="4">Foto / Rosto</div>
+      </div>
+
+      <!-- Aba 0 -->
+      <div class="sp-tab-panel active" data-panel="0">
+        <div class="sp-form-row sp-form-row--2">
+          <div class="sp-form-group"><label class="sp-label">Nome Completo *</label><input id="cad-nome" class="sp-input" placeholder="Nome completo"></div>
+          <div class="sp-form-group"><label class="sp-label">CPF *</label><input id="cad-cpf" class="sp-input" placeholder="000.000.000-00" maxlength="14"></div>
+        </div>
+        <div class="sp-form-row sp-form-row--3">
+          <div class="sp-form-group"><label class="sp-label">RG</label><input id="cad-rg" class="sp-input"></div>
+          <div class="sp-form-group"><label class="sp-label">Data de Nascimento</label><input id="cad-nasc" type="date" class="sp-input"></div>
+          <div class="sp-form-group"><label class="sp-label">Sexo</label>
+            <select id="cad-sexo" class="sp-select">
+              <option value="">Selecione</option>
+              <option value="M">Masculino</option>
+              <option value="F">Feminino</option>
+              <option value="O">Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="sp-form-row sp-form-row--2">
+          <div class="sp-form-group"><label class="sp-label">E-mail</label><input id="cad-email" type="email" class="sp-input"></div>
+          <div class="sp-form-group"><label class="sp-label">Telefone</label><input id="cad-tel" class="sp-input" placeholder="(11) 99999-9999"></div>
+        </div>
+        <div class="sp-form-group"><label class="sp-label">Endereço</label><input id="cad-end" class="sp-input"></div>
+      </div>
+
+      <!-- Aba 1 -->
+      <div class="sp-tab-panel" data-panel="1">
+        <div class="sp-form-row sp-form-row--2">
+          <div class="sp-form-group"><label class="sp-label">Cargo *</label><input id="cad-cargo" class="sp-input" placeholder="Ex: Analista de TI"></div>
+          <div class="sp-form-group"><label class="sp-label">Departamento</label><select id="cad-depto" class="sp-select"><option value="">Selecione</option></select></div>
+        </div>
+        <div class="sp-form-row sp-form-row--2">
+          <div class="sp-form-group"><label class="sp-label">Turno</label><select id="cad-turno" class="sp-select"><option value="">Selecione</option></select></div>
+          <div class="sp-form-group"><label class="sp-label">Salário Base (R$)</label><input id="cad-salario" type="number" step="0.01" class="sp-input"></div>
+        </div>
+        <div class="sp-form-row sp-form-row--2">
+          <div class="sp-form-group"><label class="sp-label">Data de Admissão *</label><input id="cad-admissao" type="date" class="sp-input"></div>
+          <div class="sp-form-group" id="grupo-demissao" style="display:none"><label class="sp-label">Data de Demissão</label><input id="cad-demissao" type="date" class="sp-input"></div>
+        </div>
+        <div class="sp-form-group">
+          <label class="sp-label">Tipo de Contrato *</label>
+          <select id="cad-tipo-contrato" class="sp-select">
+            <option value="clt">CLT</option>
+            <option value="estagiario">Estagiário</option>
+            <option value="aprendiz">Aprendiz</option>
+          </select>
+        </div>
+        <div class="sp-form-group">
+          <label class="sp-label">Senha de Acesso (portal)</label>
+          <input id="cad-senha" type="password" class="sp-input" placeholder="Deixe em branco para manter">
+        </div>
+        <div class="sp-form-group" id="grupo-status" style="display:none">
+          <label class="sp-label">Status</label>
+          <select id="cad-ativo" class="sp-select">
+            <option value="1">Ativo</option>
+            <option value="0">Demitido</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Aba 2 -->
+      <div class="sp-tab-panel" data-panel="2">
+        <p style="font-size:13px;color:#888;margin-bottom:14px">Selecione os benefícios do funcionário:</p>
+        <div id="check-beneficios" class="sp-check-list"></div>
+      </div>
+
+      <!-- Aba 3 -->
+      <div class="sp-tab-panel" data-panel="3">
+        <div id="lista-familiares"></div>
+        <button class="sp-btn sp-btn--outline sp-btn--sm" onclick="addFamiliar()">
+          <span class="material-symbols-rounded">add</span> Adicionar familiar
+        </button>
+      </div>
+
+      <!-- Aba 4 -->
+      <div class="sp-tab-panel" data-panel="4">
+        <p style="font-size:13px;color:#888;margin-bottom:12px">Envie até 4 fotos do rosto (PNG ou JPG) para reconhecimento facial no totem.</p>
+        <div class="sp-foto-grid" id="foto-grid">
+          <div class="sp-foto-slot" id="slot-0" onclick="triggerFoto(0)">
+            <i class="material-symbols-rounded">add_a_photo</i><span>Foto 1</span>
+            <input type="file" accept="image/*" style="display:none" id="foto-input-0">
+          </div>
+          <div class="sp-foto-slot" id="slot-1" onclick="triggerFoto(1)">
+            <i class="material-symbols-rounded">add_a_photo</i><span>Foto 2</span>
+            <input type="file" accept="image/*" style="display:none" id="foto-input-1">
+          </div>
+          <div class="sp-foto-slot" id="slot-2" onclick="triggerFoto(2)">
+            <i class="material-symbols-rounded">add_a_photo</i><span>Foto 3</span>
+            <input type="file" accept="image/*" style="display:none" id="foto-input-2">
+          </div>
+          <div class="sp-foto-slot" id="slot-3" onclick="triggerFoto(3)">
+            <i class="material-symbols-rounded">add_a_photo</i><span>Foto 4</span>
+            <input type="file" accept="image/*" style="display:none" id="foto-input-3">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sp-modal__footer">
+      <button class="sp-btn sp-btn--outline" data-close-modal>Cancelar</button>
+      <button class="sp-btn sp-btn--primary" onclick="salvarFuncionario()">
+        <span class="material-symbols-rounded">save</span> Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BENEFÍCIO -->
+<div id="modal-beneficio" class="sp-modal-backdrop">
+  <div class="sp-modal sp-modal--sm">
+    <div class="sp-modal__header">
+      <span class="sp-modal__title">Benefício</span>
+      <button class="sp-modal__close" data-close-modal>✕</button>
+    </div>
+    <div class="sp-modal__body">
+      <input type="hidden" id="ben-id">
+      <div class="sp-form-group"><label class="sp-label">Nome *</label><input id="ben-nome" class="sp-input" placeholder="Ex: Vale Refeição"></div>
+      <div class="sp-form-group"><label class="sp-label">Descrição</label><input id="ben-desc" class="sp-input"></div>
+      <div class="sp-form-group"><label class="sp-label">Valor mensal (R$)</label><input id="ben-valor" type="number" step="0.01" class="sp-input"></div>
+    </div>
+    <div class="sp-modal__footer">
+      <button class="sp-btn sp-btn--outline" data-close-modal>Cancelar</button>
+      <button class="sp-btn sp-btn--primary" onclick="salvarBeneficio()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OBS RH -->
+<div id="modal-obs-rh" class="sp-modal-backdrop">
+  <div class="sp-modal sp-modal--sm">
+    <div class="sp-modal__header">
+      <span class="sp-modal__title" id="obs-rh-titulo">Responder</span>
+      <button class="sp-modal__close" data-close-modal>✕</button>
+    </div>
+    <div class="sp-modal__body">
+      <input type="hidden" id="obs-rh-id">
+      <input type="hidden" id="obs-rh-tipo">
+      <input type="hidden" id="obs-rh-acao">
+      <div class="sp-form-group">
+        <label class="sp-label">Observação (opcional)</label>
+        <textarea id="obs-rh-msg" class="sp-textarea" placeholder="Motivo da decisão..."></textarea>
+      </div>
+    </div>
+    <div class="sp-modal__footer">
+      <button class="sp-btn sp-btn--outline" data-close-modal>Cancelar</button>
+      <button class="sp-btn sp-btn--primary" onclick="confirmarObsRH()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="sp-toasts"></div>
+<script src="/static/js/api.js"></script>
+<script>
+// ── Guard ──────────────────────────────────────────────────
+(function() {
+  const token = localStorage.getItem('sp_token');
+  const user  = localStorage.getItem('sp_rh_user');
+  if (!token || !user) { window.location.href = '/login-rh'; }
+})();
+
+// ── Dados globais ──────────────────────────────────────────
+let _deptos = [], _turnos = [], _beneficios = [], _funcionarios = [];
+
+// ── Init ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('sp_rh_user') || '{}');
+  document.getElementById('sb-nome').textContent   = user.nome  || 'Admin';
+  document.getElementById('sb-nivel').textContent  = user.nivel || '';
+  document.getElementById('sb-avatar').textContent = (user.nome || 'A')[0].toUpperCase();
+  document.getElementById('dashboard-data').textContent =
+    new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' });
+  document.getElementById('filtro-data').value = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  ['rel-mes','hol-mes'].forEach(id => document.getElementById(id).value = now.getMonth()+1);
+  ['rel-ano','hol-ano'].forEach(id => document.getElementById(id).value = now.getFullYear());
+
+  SP.initSidebar();
+  SP.initHamburger();
+  SP.initModals();
+  initTabsCad();
+  SP.atualizarNotifBadge(document.getElementById('notif-badge'));
+
+  // inputs de foto — usa delegação para sobreviver a limpezas de modal
+  for (let i = 0; i < 4; i++) {
+    const inp = document.getElementById(`foto-input-${i}`);
+    if (!inp) continue;
+    inp.addEventListener('change', function() {
+      const slot = document.getElementById(`slot-${i}`);
+      if (!slot || !this.files[0]) return;
+      const r = new FileReader();
+      r.onload = e => {
+        // limpa slot preservando o input
+        [...slot.childNodes].forEach(n => { if (n.tagName !== 'INPUT') n.remove(); });
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px';
+        slot.appendChild(img);
+      };
+      r.readAsDataURL(this.files[0]);
+    });
+  }
+
+  // máscara CPF
+  document.getElementById('cad-cpf').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/,'$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/,'$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/,'$1.$2');
+    this.value = v;
+  });
+
+  carregarTudo();
+});
+
+async function carregarTudo() {
+  await Promise.all([
+    carregarDepartamentos(), carregarTurnos(), carregarBeneficios(),
+    carregarFuncionarios(),  carregarPresencasHoje(),
+    carregarSolicitacoes(),  carregarJustificativas(),
+    carregarHoleritesList(), carregarNotificacoes(), carregarConfiguracoes(),
+  ]);
+}
+
+// ── Tabs do modal cadastro ─────────────────────────────────
+function initTabsCad() {
+  document.querySelectorAll('#tabs-cad-wrap .sp-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const idx = tab.dataset.tab;
+      document.querySelectorAll('#tabs-cad-wrap .sp-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('#modal-cad-body .sp-tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-panel="${idx}"]`).classList.add('active');
+    });
+  });
+}
+
+// ── Departamentos ──────────────────────────────────────────
+async function carregarDepartamentos() {
+  try {
+    const d = await SP.api('GET', '/rh/departamentos');
+    _deptos = d.departamentos || [];
+    ['filtro-depto','cad-depto'].forEach(id => {
+      const sel = document.getElementById(id);
+      _deptos.forEach(dep => {
+        const o = document.createElement('option');
+        o.value = dep.id; o.textContent = dep.nome;
+        sel.appendChild(o);
+      });
+    });
+  } catch(_) {}
+}
+
+async function carregarTurnos() {
+  try {
+    const d = await SP.api('GET', '/rh/turnos');
+    _turnos = d.turnos || [];
+    const sel = document.getElementById('cad-turno');
+    _turnos.forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.id; o.textContent = t.nome; sel.appendChild(o);
+    });
+  } catch(_) {}
+}
+
+// ── Benefícios ─────────────────────────────────────────────
+async function carregarBeneficios() {
+  try {
+    const d = await SP.api('GET', '/rh/beneficios');
+    _beneficios = d.beneficios || [];
+    renderBeneficios();
+    renderCheckBeneficios();
+  } catch(_) {}
+}
+
+function renderBeneficios() {
+  const tbody = document.getElementById('tbody-beneficios');
+  if (!_beneficios.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#aaa;padding:24px">Nenhum benefício</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = _beneficios.map(b => `
+    <tr>
+      <td>${b.nome}</td><td>${b.descricao||'—'}</td>
+      <td>${SP.brl(b.valor)}</td>
+      <td>${SP.spPilula(b.ativo ? 'presente' : 'ausente')}</td>
+      <td><button class="sp-btn sp-btn--outline sp-btn--sm sp-btn--icon" onclick="editarBeneficio(${b.id})">
+        <span class="material-symbols-rounded">edit</span></button></td>
+    </tr>`).join('');
+}
+
+function renderCheckBeneficios() {
+  document.getElementById('check-beneficios').innerHTML = _beneficios.map(b => `
+    <label class="sp-check-item">
+      <input type="checkbox" value="${b.id}" class="check-ben">
+      ${b.nome} — ${SP.brl(b.valor)}
+    </label>`).join('');
+}
+
+function abrirModalBeneficio() {
+  ['ben-id','ben-nome','ben-desc','ben-valor'].forEach(i => document.getElementById(i).value = '');
+  SP.openModal('modal-beneficio');
+}
+
+function editarBeneficio(id) {
+  const b = _beneficios.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('ben-id').value    = b.id;
+  document.getElementById('ben-nome').value  = b.nome;
+  document.getElementById('ben-desc').value  = b.descricao || '';
+  document.getElementById('ben-valor').value = b.valor;
+  SP.openModal('modal-beneficio');
+}
+
+async function salvarBeneficio() {
+  const id    = document.getElementById('ben-id').value;
+  const nome  = document.getElementById('ben-nome').value.trim();
+  const desc  = document.getElementById('ben-desc').value.trim();
+  const valor = document.getElementById('ben-valor').value;
+  if (!nome) { SP.toast('Informe o nome', 'warn'); return; }
+  try {
+    if (id) await SP.api('PUT', `/rh/beneficios/${id}`, { nome, descricao: desc, valor });
+    else    await SP.api('POST', '/rh/beneficios',      { nome, descricao: desc, valor });
+    SP.closeModal('modal-beneficio');
+    SP.toast('Benefício salvo!', 'ok');
+    carregarBeneficios();
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Funcionários ───────────────────────────────────────────
+async function carregarFuncionarios() {
+  try {
+    const ativo = document.getElementById('filtro-ativo')?.value ?? '1';
+    const d = await SP.api('GET', '/rh/funcionarios');
+    _funcionarios = d.funcionarios || [];
+    filtrarFuncionarios();
+    popularSelectFuncionarios();
+  } catch(_) {}
+}
+
+function filtrarFuncionarios() {
+  const q     = document.getElementById('busca-func').value.toLowerCase();
+  const dep   = document.getElementById('filtro-depto').value;
+  const ativo = document.getElementById('filtro-ativo').value;
+  const lista = _funcionarios.filter(f =>
+    (!q    || f.nome.toLowerCase().includes(q) || f.cpf.includes(q) || (f.cargo||'').toLowerCase().includes(q)) &&
+    (!dep  || String(f.departamento_id) === dep) &&
+    (ativo === '' || String(f.ativo) === ativo)
+  );
+  renderFuncionarios(lista);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['busca-func','filtro-depto','filtro-ativo'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input',  filtrarFuncionarios);
+    document.getElementById(id)?.addEventListener('change', filtrarFuncionarios);
+  });
+});
+
+function renderFuncionarios(lista) {
+  const tbody = document.getElementById('tbody-funcionarios');
+  if (!lista.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:24px">Nenhum funcionário encontrado</td></tr>`;
+    return;
+  }
+  const depNome = id => _deptos.find(d => d.id == id)?.nome || '—';
+  const turNome = id => _turnos.find(t => t.id == id)?.nome || '—';
+  tbody.innerHTML = lista.map(f => `
+    <tr>
+      <td><b>${f.nome}</b></td>
+      <td>${f.cpf}</td>
+      <td>${f.cargo||'—'}</td>
+      <td>${depNome(f.departamento_id)}</td>
+      <td>${turNome(f.turno_id)}</td>
+      <td>${SP.dataBR(f.data_admissao)}</td>
+      <td>${f.ativo ? SP.spPilula('presente') : SP.spPilula('ausente').replace('Presente','Ativo').replace('Ausente','Demitido')}</td>
+      <td>
+        <button class="sp-btn sp-btn--outline sp-btn--sm sp-btn--icon" onclick="editarFuncionario(${f.id})" title="Editar">
+          <span class="material-symbols-rounded">edit</span>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function popularSelectFuncionarios() {
+  ['filtro-func-reg','rel-func','hol-func','notif-dest'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    while (sel.options.length > 1) sel.remove(1);
+    _funcionarios.forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.id; o.textContent = f.nome; sel.appendChild(o);
+    });
+  });
+}
+
+function abrirModalNovo() {
+  limparModalCadastro();
+  document.getElementById('modal-cad-titulo').textContent = 'Novo Funcionário';
+  // reseta tabs para aba 0
+  document.querySelectorAll('#tabs-cad-wrap .sp-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#modal-cad-body .sp-tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="0"]').classList.add('active');
+  document.querySelector('[data-panel="0"]').classList.add('active');
+  SP.openModal('modal-cadastro');
+}
+
+async function editarFuncionario(id) {
+  try {
+    const d = await SP.api('GET', `/rh/funcionarios/${id}`);
+    const f = d.funcionario;
+    document.getElementById('cad-id').value       = f.id;
+    document.getElementById('cad-nome').value      = f.nome        || '';
+    document.getElementById('cad-cpf').value       = f.cpf         || '';
+    document.getElementById('cad-rg').value        = f.rg          || '';
+    document.getElementById('cad-nasc').value      = f.data_nasc   || '';
+    document.getElementById('cad-sexo').value      = f.sexo        || '';
+    document.getElementById('cad-email').value     = f.email       || '';
+    document.getElementById('cad-tel').value       = f.telefone    || '';
+    document.getElementById('cad-end').value       = f.endereco    || '';
+    document.getElementById('cad-cargo').value     = f.cargo       || '';
+    document.getElementById('cad-depto').value     = f.departamento_id || '';
+    document.getElementById('cad-turno').value     = f.turno_id    || '';
+    document.getElementById('cad-salario').value   = f.salario_base|| '';
+    document.getElementById('cad-admissao').value  = f.data_admissao || '';
+    document.getElementById('cad-demissao').value  = f.data_demissao || '';
+    document.getElementById('cad-ativo').value          = String(f.ativo ?? 1);
+    document.getElementById('cad-tipo-contrato').value = f.tipo_contrato || 'clt';
+    // mostra campos de demissão apenas na edição
+    document.getElementById('grupo-demissao').style.display = 'block';
+    document.getElementById('grupo-status').style.display   = 'block';
+
+    // benefícios
+    const bens = d.beneficios || [];
+    document.querySelectorAll('.check-ben').forEach(cb => {
+      cb.checked = bens.includes(Number(cb.value));
+    });
+
+    // familiares
+    document.getElementById('lista-familiares').innerHTML = '';
+    (d.familiares || []).forEach(adicionarFamiliarComDados);
+
+    document.getElementById('modal-cad-titulo').textContent = 'Editar Funcionário';
+    document.querySelectorAll('#tabs-cad-wrap .sp-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('#modal-cad-body .sp-tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector('[data-tab="0"]').classList.add('active');
+    document.querySelector('[data-panel="0"]').classList.add('active');
+    SP.openModal('modal-cadastro');
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+async function salvarFuncionario() {
+  const id       = document.getElementById('cad-id').value;
+  const nome     = document.getElementById('cad-nome').value.trim();
+  const cpf      = document.getElementById('cad-cpf').value.trim();
+  const cargo    = document.getElementById('cad-cargo').value.trim();
+  const salario  = parseFloat(document.getElementById('cad-salario').value || 0);
+  const admissao = document.getElementById('cad-admissao').value;
+  const turno    = document.getElementById('cad-turno').value;
+  const depto    = document.getElementById('cad-depto').value;
+
+  // Campos obrigatórios
+  if (!nome)     { SP.toast('Nome é obrigatório', 'warn'); return; }
+  if (!cpf)      { SP.toast('CPF é obrigatório', 'warn'); return; }
+  if (!cargo)    { SP.toast('Cargo é obrigatório', 'warn'); return; }
+  if (!depto)    { SP.toast('Departamento é obrigatório', 'warn'); return; }
+  if (!turno)    { SP.toast('Turno é obrigatório', 'warn'); return; }
+  if (!admissao) { SP.toast('Data de admissão é obrigatória', 'warn'); return; }
+  if (!salario || salario <= 0) { SP.toast('Informe o salário base', 'warn'); return; }
+
+  // Salário mínimo por hora: R$ 7,37 × 220h = R$ 1.621,40
+  const SALARIO_MIN = 7.37 * 220;
+  if (salario < SALARIO_MIN) {
+    SP.toast(`Salário mínimo é R$ ${SALARIO_MIN.toLocaleString('pt-BR', {minimumFractionDigits:2})} (R$ 7,37/h × 220h)`, 'warn');
+    return;
+  }
+
+  const fd = new FormData();
+  const campos = {
+    nome, cpf,
+    rg:             document.getElementById('cad-rg').value,
+    data_nasc:      document.getElementById('cad-nasc').value,
+    sexo:           document.getElementById('cad-sexo').value,
+    email:          document.getElementById('cad-email').value,
+    telefone:       document.getElementById('cad-tel').value,
+    endereco:       document.getElementById('cad-end').value,
+    cargo:          document.getElementById('cad-cargo').value,
+    departamento_id:document.getElementById('cad-depto').value,
+    turno_id:       document.getElementById('cad-turno').value,
+    salario_base:   document.getElementById('cad-salario').value,
+    data_admissao:  document.getElementById('cad-admissao').value,
+    data_demissao:  document.getElementById('cad-demissao').value,
+    ativo:          document.getElementById('cad-ativo').value,
+    tipo_contrato:  document.getElementById('cad-tipo-contrato').value,
+    senha:          document.getElementById('cad-senha').value,
+  };
+  Object.entries(campos).forEach(([k,v]) => { if (v !== undefined && v !== null) fd.append(k, v); });
+  fd.append('beneficios_ids', JSON.stringify([...document.querySelectorAll('.check-ben:checked')].map(c => Number(c.value))));
+  fd.append('familiares', JSON.stringify([...document.querySelectorAll('.fam-row')].map(row => ({
+    nome:       row.querySelector('.fam-nome').value,
+    parentesco: row.querySelector('.fam-par').value,
+    telefone:   row.querySelector('.fam-tel').value,
+  }))));
+  for (let i = 0; i < 4; i++) {
+    const inp = document.getElementById(`foto-input-${i}`);
+    if (inp?.files[0]) fd.append('fotos', inp.files[0]);
+  }
+
+  try {
+    const token = localStorage.getItem('sp_token');
+    const url   = id
+      ? `http://127.0.0.1:8080/api/rh/funcionarios/${id}`
+      : `http://127.0.0.1:8080/api/rh/funcionarios`;
+    const method = id ? 'PUT' : 'POST';
+    const resp = await fetch(url, {
+      method,
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: fd
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.msg || `Erro ${resp.status}`);
+    }
+    SP.closeModal('modal-cadastro');
+    SP.toast('Funcionário salvo!', 'ok');
+    limparModalCadastro();
+    carregarFuncionarios();
+    carregarPresencasHoje();
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+function limparModalCadastro() {
+  ['cad-id','cad-nome','cad-cpf','cad-rg','cad-email','cad-tel','cad-end',
+   'cad-cargo','cad-salario','cad-senha','cad-demissao'].forEach(i => {
+    const el = document.getElementById(i);
+    if (el) el.value = '';
+  });
+  document.getElementById('cad-ativo').value = '1';
+  document.getElementById('grupo-demissao').style.display = 'none';
+  document.getElementById('grupo-status').style.display   = 'none';
+  document.getElementById('lista-familiares').innerHTML = '';
+  document.querySelectorAll('.check-ben').forEach(c => c.checked = false);
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`slot-${i}`);
+    const inp  = document.getElementById(`foto-input-${i}`);
+    if (inp) inp.value = '';
+    if (slot) {
+      // remove preview mas mantém o input
+      [...slot.childNodes].forEach(n => {
+        if (n.tagName !== 'INPUT') n.remove();
+      });
+      const ic = document.createElement('span');
+      ic.className = 'material-symbols-rounded'; ic.textContent = 'add_a_photo';
+      const lb = document.createElement('span');  lb.textContent = `Foto ${i+1}`;
+      slot.insertBefore(lb, slot.firstChild);
+      slot.insertBefore(ic, slot.firstChild);
+    }
+  }
+}
+
+// Familiares
+function addFamiliar() { adicionarFamiliarComDados({}); }
+function adicionarFamiliarComDados(fam) {
+  const div = document.createElement('div');
+  div.className = 'fam-row sp-form-row sp-form-row--3';
+  div.style.marginBottom = '10px';
+  div.innerHTML = `
+    <input class="sp-input fam-nome" placeholder="Nome" value="${fam.nome||''}">
+    <input class="sp-input fam-par"  placeholder="Parentesco" value="${fam.parentesco||''}">
+    <div style="display:flex;gap:6px">
+      <input class="sp-input fam-tel" placeholder="Telefone" value="${fam.telefone||''}">
+      <button class="sp-btn sp-btn--danger sp-btn--icon" onclick="this.closest('.fam-row').remove()">
+        <span class="material-symbols-rounded">delete</span>
+      </button>
+    </div>`;
+  document.getElementById('lista-familiares').appendChild(div);
+}
+
+function triggerFoto(i) {
+  const inp = document.getElementById(`foto-input-${i}`);
+  if (inp) inp.click();
+}
+
+// ── Presenças hoje ─────────────────────────────────────────
+async function carregarPresencasHoje() {
+  try {
+    const d = await SP.api('GET', '/rh/presencas-hoje');
+    document.getElementById('kpi-total').textContent     = d.total     || 0;
+    document.getElementById('kpi-presentes').textContent = d.presentes || 0;
+    document.getElementById('kpi-ausentes').textContent  = d.ausentes  || 0;
+    const tbody = document.getElementById('tbody-presencas');
+    const lista = d.lista || [];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:24px">Nenhum registro hoje</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(r => `
+      <tr>
+        <td><b>${r.nome}</b></td>
+        <td>${r.entrada||'—'}</td><td>${r.saida_almoco||'—'}</td>
+        <td>${r.retorno_almoco||'—'}</td><td>${r.saida||'—'}</td>
+        <td>${SP.spPilula(r.status)}</td>
+      </tr>`).join('');
+  } catch(_) {}
+}
+
+// ── Registros ──────────────────────────────────────────────
+async function carregarRegistros() {
+  const data = document.getElementById('filtro-data').value;
+  const fid  = document.getElementById('filtro-func-reg').value;
+  const tipo = document.getElementById('filtro-tipo-reg').value;
+  const tbody = document.getElementById('tbody-registros');
+  tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:24px">Carregando...</td></tr>`;
+  try {
+    const qs = new URLSearchParams();
+    if (data) qs.set('data', data);
+    if (fid)  qs.set('funcionario_id', fid);
+    if (tipo) qs.set('tipo', tipo);
+    const d = await SP.api('GET', '/rh/registros?' + qs);
+    const labelTipo = { entrada:'Entrada', saida_almoco:'Saída Almoço', retorno_almoco:'Retorno', saida:'Saída' };
+    const lista = d.registros || [];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:24px">Nenhum registro</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(r => `
+      <tr>
+        <td>${r.nome}</td><td>${SP.dataBR(r.data)}</td>
+        <td>${labelTipo[r.tipo]||r.tipo}</td><td>${r.hora}</td>
+        <td>${SP.spPilula(r.origem === 'totem' ? 'presente' : 'info')}</td>
+        <td>${r.obs||'—'}</td>
+      </tr>`).join('');
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Planilha ───────────────────────────────────────────────
+async function baixarPlanilha() {
+  const mes = document.getElementById('rel-mes').value;
+  const ano = document.getElementById('rel-ano').value;
+  const fid = document.getElementById('rel-func').value;
+  try {
+    const qs = new URLSearchParams({ mes, ano });
+    if (fid) qs.set('funcionario_id', fid);
+    const resp = await fetch(`/api/relatorios/planilha?${qs}`, {
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('sp_token') }
+    });
+    if (!resp.ok) throw new Error('Erro ao gerar planilha');
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `ponto_${mes}_${ano}.xlsx`; a.click();
+    SP.toast('Planilha gerada!', 'ok');
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Holerites ──────────────────────────────────────────────
+async function carregarHoleritesList() {
+  try {
+    const d = await SP.api('GET', '/rh/holerites');
+    const tbody = document.getElementById('tbody-holerites');
+    const lista = d.holerites || [];
+    const meses = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Nenhum holerite</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(h => `
+      <tr>
+        <td>${h.nome}</td><td>${meses[h.mes]}/${h.ano}</td>
+        <td>${SP.brl(h.salario_bruto)}</td><td>${SP.brl(h.total_descontos)}</td>
+        <td><b>${SP.brl(h.salario_liquido)}</b></td>
+        <td>${new Date(h.gerado_em).toLocaleString('pt-BR')}</td>
+        <td><a href="/api/holerites/${h.id}/pdf" target="_blank" class="sp-btn sp-btn--outline sp-btn--sm sp-btn--icon">
+          <span class="material-symbols-rounded">picture_as_pdf</span></a></td>
+      </tr>`).join('');
+    document.getElementById('kpi-pendentes').textContent = lista.filter(h => !h.pdf_path).length;
+  } catch(_) {}
+}
+
+async function gerarHolerite() {
+  const fid = document.getElementById('hol-func').value;
+  const mes = document.getElementById('hol-mes').value;
+  const ano = document.getElementById('hol-ano').value;
+  if (!fid) { SP.toast('Selecione um funcionário', 'warn'); return; }
+  try {
+    const resp = await fetch(`/api/holerites/${fid}/${mes}/${ano}/pdf`, {
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('sp_token') }
+    });
+    if (!resp.ok) throw new Error('Erro ao gerar holerite');
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `holerite_${fid}_${mes}_${ano}.pdf`; a.click();
+    SP.toast('Holerite gerado!', 'ok');
+    carregarHoleritesList();
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Solicitações ───────────────────────────────────────────
+async function carregarSolicitacoes() {
+  const status = document.getElementById('filtro-sol-status').value;
+  try {
+    const path = status === 'todas' ? '/rh/solicitacoes/todas' : '/rh/solicitacoes/pendentes';
+    const d = await SP.api('GET', path);
+    const tbody = document.getElementById('tbody-solicitacoes');
+    const lista = d.solicitacoes || [];
+    const tl = { ferias:'Férias', abono:'Abono', adiantamento:'Adiantamento', outros:'Outros' };
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:24px">Nenhuma solicitação</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(s => `
+      <tr>
+        <td>${s.nome}</td><td>${tl[s.tipo]||s.tipo}</td>
+        <td>${SP.dataBR(s.data_inicio)} → ${SP.dataBR(s.data_fim)}</td>
+        <td>${s.descricao||'—'}</td><td>${SP.spPilula(s.status)}</td>
+        <td>${s.status==='pendente' ? `
+          <button class="sp-btn sp-btn--sm" style="background:#2e7d32;color:#fff" onclick="abrirObsRH(${s.id},'solicitacao','aprovada')">Aprovar</button>
+          <button class="sp-btn sp-btn--sm sp-btn--danger" onclick="abrirObsRH(${s.id},'solicitacao','reprovada')">Reprovar</button>
+        ` : '—'}</td>
+      </tr>`).join('');
+  } catch(_) {}
+}
+
+// ── Justificativas ─────────────────────────────────────────
+async function carregarJustificativas() {
+  const status = document.getElementById('filtro-just-status').value;
+  try {
+    const d = await SP.api('GET', '/rh/justificativas' + (status ? `?status=${status}` : ''));
+    const tbody = document.getElementById('tbody-justificativas');
+    const lista = d.justificativas || [];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:24px">Nenhuma justificativa</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(j => `
+      <tr>
+        <td>${j.nome}</td><td>${SP.dataBR(j.data_ref)}</td><td>${j.motivo}</td>
+        <td>${j.anexo_path ? `<a href="/static/${j.anexo_path}" target="_blank" class="sp-btn sp-btn--outline sp-btn--sm">Ver</a>` : '—'}</td>
+        <td>${SP.spPilula(j.status)}</td>
+        <td>${j.status==='pendente' ? `
+          <button class="sp-btn sp-btn--sm" style="background:#2e7d32;color:#fff" onclick="abrirObsRH(${j.id},'justificativa','aprovada')">Aprovar</button>
+          <button class="sp-btn sp-btn--sm sp-btn--danger" onclick="abrirObsRH(${j.id},'justificativa','reprovada')">Reprovar</button>
+        ` : '—'}</td>
+      </tr>`).join('');
+  } catch(_) {}
+}
+
+function abrirObsRH(id, tipo, acao) {
+  document.getElementById('obs-rh-id').value    = id;
+  document.getElementById('obs-rh-tipo').value  = tipo;
+  document.getElementById('obs-rh-acao').value  = acao;
+  document.getElementById('obs-rh-msg').value   = '';
+  document.getElementById('obs-rh-titulo').textContent =
+    (acao==='aprovada'?'Aprovar':'Reprovar') + ' ' + (tipo==='solicitacao'?'Solicitação':'Justificativa');
+  SP.openModal('modal-obs-rh');
+}
+
+async function confirmarObsRH() {
+  const id   = document.getElementById('obs-rh-id').value;
+  const tipo = document.getElementById('obs-rh-tipo').value;
+  const acao = document.getElementById('obs-rh-acao').value;
+  const obs  = document.getElementById('obs-rh-msg').value;
+  try {
+    const path = tipo==='solicitacao' ? `/rh/solicitacoes/${id}` : `/rh/justificativas/${id}`;
+    await SP.api('PUT', path, { status: acao, obs_rh: obs });
+    SP.closeModal('modal-obs-rh');
+    SP.toast(`${tipo==='solicitacao'?'Solicitação':'Justificativa'} ${acao}!`, 'ok');
+    tipo==='solicitacao' ? carregarSolicitacoes() : carregarJustificativas();
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Notificações ───────────────────────────────────────────
+async function carregarNotificacoes() {
+  try {
+    const d = await SP.api('GET', '/rh/notificacoes');
+    const tbody = document.getElementById('tbody-notificacoes');
+    const lista = d.notificacoes || [];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#aaa;padding:24px">Sem notificações</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(n => `
+      <tr>
+        <td>${new Date(n.criado_em).toLocaleString('pt-BR')}</td>
+        <td>${n.funcionario_nome||'Todos'}</td>
+        <td><b>${n.titulo}</b></td>
+        <td>${n.mensagem||'—'}</td>
+      </tr>`).join('');
+  } catch(_) {}
+}
+
+async function enviarNotificacao() {
+  const dest   = document.getElementById('notif-dest').value;
+  const titulo = document.getElementById('notif-titulo').value.trim();
+  const msg    = document.getElementById('notif-msg').value.trim();
+  if (!titulo) { SP.toast('Informe o título', 'warn'); return; }
+  try {
+    await SP.api('POST', '/rh/notificacoes', { funcionario_id: dest||null, titulo, mensagem: msg });
+    SP.toast('Notificação enviada!', 'ok');
+    document.getElementById('notif-titulo').value = '';
+    document.getElementById('notif-msg').value    = '';
+    carregarNotificacoes();
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Configurações ──────────────────────────────────────────
+async function carregarConfiguracoes() {
+  try {
+    const d = await SP.api('GET', '/rh/configuracoes');
+    const c = d.config || {};
+    document.getElementById('cfg-nome').value       = c.empresa_nome        || '';
+    document.getElementById('cfg-cnpj').value       = c.empresa_cnpj        || '';
+    document.getElementById('cfg-endereco').value   = c.empresa_endereco    || '';
+    document.getElementById('cfg-smtp').value       = c.email_smtp          || '';
+    document.getElementById('cfg-porta').value      = c.email_porta         || '';
+    document.getElementById('cfg-email').value      = c.email_usuario       || '';
+    document.getElementById('cfg-extras').value     = c.horas_extras_limite || '';
+    document.getElementById('cfg-tolerancia').value = c.tolerancia_minutos  || '';
+  } catch(_) {}
+}
+
+async function salvarConfiguracoes() {
+  try {
+    await SP.api('POST', '/rh/configuracoes', {
+      empresa_nome:        document.getElementById('cfg-nome').value,
+      empresa_cnpj:        document.getElementById('cfg-cnpj').value,
+      empresa_endereco:    document.getElementById('cfg-endereco').value,
+      email_smtp:          document.getElementById('cfg-smtp').value,
+      email_porta:         document.getElementById('cfg-porta').value,
+      email_usuario:       document.getElementById('cfg-email').value,
+      horas_extras_limite: document.getElementById('cfg-extras').value,
+      tolerancia_minutos:  document.getElementById('cfg-tolerancia').value,
+    });
+    SP.toast('Configurações salvas!', 'ok');
+  } catch(e) { SP.toast(e.message, 'err'); }
+}
+</script>
+</body>
+</html>

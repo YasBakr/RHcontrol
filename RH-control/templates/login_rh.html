@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RH Control — Login RH</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/sp-theme.css">
+  <style>
+    .sp-input-wrap { position: relative; }
+    .sp-input-wrap .icon-left {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: rgba(192,170,138,.5); font-size: 17px; pointer-events: none;
+    }
+    .sp-input-wrap .sp-input { padding-left: 38px; }
+    .sp-input-wrap .icon-right {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: rgba(192,170,138,.5); font-size: 18px; line-height: 1;
+      transition: color .2s;
+    }
+    .sp-input-wrap .icon-right:hover { color: var(--clay); }
+    .sp-err-box {
+      background: rgba(198,40,40,.2); border: 1px solid rgba(198,40,40,.3);
+      color: #FFCDD2; border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; margin-bottom: 14px;
+      display: none; align-items: center; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="sp-login-page">
+  <div class="sp-login-blob sp-login-blob--1"></div>
+  <div class="sp-login-blob sp-login-blob--2"></div>
+
+  <div class="sp-login-card">
+    <div class="sp-login-logo">
+      <div class="sp-login-logo__icon">
+        <img src="/static/pics/logo.png" onerror="this.style.display='none';this.parentNode.textContent='⏱'">
+      </div>
+      <div class="sp-login-logo__title">RH Control</div>
+      <div class="sp-login-logo__sub">Sistema de Gestão de Jornada</div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:20px">
+      <span class="sp-login-badge">
+        <span class="material-symbols-rounded" style="font-size:14px">admin_panel_settings</span>
+        Área de Recursos Humanos
+      </span>
+    </div>
+
+    <div class="sp-err-box" id="msg-erro">
+      <span class="material-symbols-rounded" style="font-size:16px">error</span>
+      <span id="msg-erro-txt"></span>
+    </div>
+
+    <div class="sp-form-group">
+      <label class="sp-label">E-MAIL</label>
+      <div class="sp-input-wrap">
+        <span class="material-symbols-rounded icon-left">mail</span>
+        <input id="email" type="email" class="sp-input" placeholder="seu@email.com" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="sp-form-group">
+      <label class="sp-label">SENHA</label>
+      <div class="sp-input-wrap">
+        <span class="material-symbols-rounded icon-left">lock</span>
+        <input id="senha" type="password" class="sp-input" placeholder="••••••••" autocomplete="current-password">
+        <button id="toggle-senha" class="icon-right" type="button">
+          <span class="material-symbols-rounded" id="eye-icon">visibility</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="btn-login" class="sp-btn sp-btn--primary sp-btn--lg"
+            style="width:100%;justify-content:center;margin-top:8px">
+      <span class="material-symbols-rounded">login</span>
+      Entrar no Painel RH
+    </button>
+
+    <div class="sp-login-footer">
+      Funcionário? <a href="/login-funcionario">Acessar portal do colaborador →</a>
+    </div>
+  </div>
+</div>
+<div id="sp-toasts"></div>
+<script src="/static/js/api.js"></script>
+<script>
+  if (localStorage.getItem('sp_token') && localStorage.getItem('sp_rh_user'))
+    window.location.href = '/dashboard-rh';
+
+  const btnLogin = document.getElementById('btn-login');
+  const emailEl  = document.getElementById('email');
+  const senhaEl  = document.getElementById('senha');
+
+  document.getElementById('toggle-senha').addEventListener('click', () => {
+    const vis = senhaEl.type === 'text';
+    senhaEl.type = vis ? 'password' : 'text';
+    document.getElementById('eye-icon').textContent = vis ? 'visibility' : 'visibility_off';
+  });
+  [emailEl, senhaEl].forEach(el => el.addEventListener('keydown', e => e.key==='Enter' && login()));
+  btnLogin.addEventListener('click', login);
+
+  async function login() {
+    const email = emailEl.value.trim();
+    const senha = senhaEl.value;
+    if (!email || !senha) { mostrarErro('Preencha e-mail e senha.'); return; }
+    btnLogin.disabled = true;
+    btnLogin.innerHTML = '<span class="material-symbols-rounded" style="animation:spin 1s linear infinite">progress_activity</span> Entrando...';
+    try {
+      const data = await SP.api('POST', '/auth/login/rh', { email, senha });
+      localStorage.setItem('sp_token', data.access_token);
+      localStorage.setItem('sp_rh_user', JSON.stringify({ nome: data.nome, nivel: data.nivel }));
+      window.location.href = '/dashboard-rh';
+    } catch(e) {
+      mostrarErro(e.message || 'Credenciais inválidas.');
+      btnLogin.disabled = false;
+      btnLogin.innerHTML = '<span class="material-symbols-rounded">login</span> Entrar no Painel RH';
+    }
+  }
+
+  function mostrarErro(msg) {
+    const el = document.getElementById('msg-erro');
+    document.getElementById('msg-erro-txt').textContent = msg;
+    el.style.display = 'flex';
+    setTimeout(() => el.style.display = 'none', 4500);
+  }
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

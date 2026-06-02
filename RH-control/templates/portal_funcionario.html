@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SmartPonto — Portal do Funcionário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/sp-theme.css">
+</head>
+<body>
+<div class="sp-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sp-sidebar">
+    <div class="sp-sidebar__brand">
+      <div class="sp-sidebar__logo">⏱️</div>
+      <div>
+        <div class="sp-sidebar__name">SmartPonto</div>
+        <div class="sp-sidebar__sub">Portal do Colaborador</div>
+      </div>
+    </div>
+    <nav class="sp-sidebar__nav">
+      <div class="sp-nav-item active" data-section="ponto">
+        <span class="material-symbols-rounded">fingerprint</span>
+        <span class="sp-nav-label">Bater Ponto</span>
+      </div>
+      <div class="sp-nav-item" data-section="historico">
+        <span class="material-symbols-rounded">history</span>
+        <span class="sp-nav-label">Histórico</span>
+      </div>
+      <div class="sp-nav-item" data-section="holerites">
+        <span class="material-symbols-rounded">receipt_long</span>
+        <span class="sp-nav-label">Holerites</span>
+      </div>
+      <div class="sp-nav-item" data-section="beneficios">
+        <span class="material-symbols-rounded">redeem</span>
+        <span class="sp-nav-label">Benefícios</span>
+      </div>
+      <div class="sp-nav-item" data-section="solicitacoes">
+        <span class="material-symbols-rounded">pending_actions</span>
+        <span class="sp-nav-label">Solicitações</span>
+      </div>
+      <div class="sp-nav-item" data-section="justificativas">
+        <span class="material-symbols-rounded">description</span>
+        <span class="sp-nav-label">Justificativas</span>
+      </div>
+      <div class="sp-nav-item" data-section="notificacoes">
+        <span class="material-symbols-rounded">notifications</span>
+        <span class="sp-nav-label">Notificações</span>
+      </div>
+    </nav>
+    <div class="sp-sidebar__footer">
+      <div class="sp-sidebar__user">
+        <div class="sp-sidebar__avatar" id="sb-avatar">F</div>
+        <div>
+          <div id="sb-nome" style="font-weight:600;font-size:13px">Funcionário</div>
+          <div id="sb-cargo" style="font-size:11px;opacity:.6"></div>
+        </div>
+        <button class="sp-sidebar__logout" onclick="SP.logoutFunc()" title="Sair">
+          <span class="material-symbols-rounded">logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div id="sp-overlay" class="sp-overlay"></div>
+
+  <!-- MAIN -->
+  <div class="sp-main">
+    <div class="sp-topbar">
+      <button class="sp-hamburger" id="sp-hamburger">
+        <span class="material-symbols-rounded">menu</span>
+      </button>
+      <div class="sp-topbar__title">Bater Ponto</div>
+      <div class="sp-topbar__badge" onclick="">
+        <span class="material-symbols-rounded">notifications</span>
+        <div class="badge-dot" id="notif-badge" style="display:none">0</div>
+      </div>
+    </div>
+
+    <div class="sp-content">
+
+      <!-- ══════ PONTO ══════ -->
+      <div class="sp-section active" id="sec-ponto">
+        <div class="sp-clock-hero">
+          <div class="sp-clock-hero__time" id="relogio">00:00:00</div>
+          <div class="sp-clock-hero__date" id="data-hoje"></div>
+          <div class="sp-ponto-btns">
+            <button class="sp-ponto-btn sp-ponto-btn--entrada"  onclick="baterPonto('entrada')">
+              <i class="material-symbols-rounded">login</i> Entrada
+            </button>
+            <button class="sp-ponto-btn sp-ponto-btn--salm"     onclick="baterPonto('saida_almoco')">
+              <i class="material-symbols-rounded">restaurant</i> Saída Almoço
+            </button>
+            <button class="sp-ponto-btn sp-ponto-btn--retorno"  onclick="baterPonto('retorno_almoco')">
+              <i class="material-symbols-rounded">keyboard_return</i> Retorno
+            </button>
+            <button class="sp-ponto-btn sp-ponto-btn--saida"    onclick="baterPonto('saida')">
+              <i class="material-symbols-rounded">logout</i> Saída
+            </button>
+          </div>
+        </div>
+
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Registros de Hoje</span>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Tipo</th><th>Hora</th><th>Origem</th></tr></thead>
+              <tbody id="tbody-ponto-hoje">
+                <tr><td colspan="3" style="text-align:center;color:#aaa">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ HISTÓRICO ══════ -->
+      <div class="sp-section" id="sec-historico">
+        <div class="sp-resumo-grid" id="resumo-grid">
+          <div class="sp-resumo-item">
+            <div class="sp-resumo-item__val" id="res-dias">—</div>
+            <div class="sp-resumo-item__label">Dias Trabalhados</div>
+          </div>
+          <div class="sp-resumo-item">
+            <div class="sp-resumo-item__val" id="res-horas">—</div>
+            <div class="sp-resumo-item__label">Horas Totais</div>
+          </div>
+          <div class="sp-resumo-item">
+            <div class="sp-resumo-item__val" id="res-extras">—</div>
+            <div class="sp-resumo-item__label">H. Extras</div>
+          </div>
+          <div class="sp-resumo-item">
+            <div class="sp-resumo-item__val" id="res-faltas">—</div>
+            <div class="sp-resumo-item__label">Faltas</div>
+          </div>
+        </div>
+
+        <div class="sp-search-bar">
+          <select id="hist-mes" class="sp-input" style="max-width:160px">
+            <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+            <option value="3">Março</option><option value="4">Abril</option>
+            <option value="5">Maio</option><option value="6">Junho</option>
+            <option value="7">Julho</option><option value="8">Agosto</option>
+            <option value="9">Setembro</option><option value="10">Outubro</option>
+            <option value="11">Novembro</option><option value="12">Dezembro</option>
+          </select>
+          <input id="hist-ano" type="number" class="sp-input" style="max-width:100px" value="2025">
+          <button class="sp-btn sp-btn--outline" onclick="carregarHistorico()">
+            <span class="material-symbols-rounded">filter_list</span> Filtrar
+          </button>
+        </div>
+
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-table-wrap">
+            <table class="sp-table" id="tabela-historico">
+              <thead><tr>
+                <th>Data</th><th>Entrada</th><th>S.Almoço</th>
+                <th>Retorno</th><th>Saída</th><th>Total</th><th>Status</th>
+              </tr></thead>
+              <tbody id="tbody-historico">
+                <tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Selecione mês e ano</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ HOLERITES ══════ -->
+      <div class="sp-section" id="sec-holerites">
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px">
+            <span class="sp-card__title">Meus Holerites</span>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr>
+                <th>Mês/Ano</th><th>Salário Bruto</th><th>INSS</th>
+                <th>IRRF</th><th>Benefícios</th><th>Líquido</th><th>PDF</th>
+              </tr></thead>
+              <tbody id="tbody-meus-holerites">
+                <tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ BENEFÍCIOS ══════ -->
+      <div class="sp-section" id="sec-beneficios">
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Meus Benefícios</span>
+          </div>
+          <div id="meus-beneficios-grid" class="sp-beneficio-grid">
+            <div class="sp-empty">
+              <i class="material-symbols-rounded">redeem</i>
+              <p>Carregando benefícios...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ SOLICITAÇÕES ══════ -->
+      <div class="sp-section" id="sec-solicitacoes">
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Nova Solicitação</span>
+          </div>
+          <div class="sp-form-row sp-form-row--2" style="margin-bottom:12px">
+            <div class="sp-form-group">
+              <label class="sp-label">Tipo</label>
+              <select id="sol-tipo" class="sp-select">
+                <option value="ferias">Férias</option>
+                <option value="abono">Abono</option>
+                <option value="adiantamento">Adiantamento</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Período</label>
+              <div class="sp-form-row sp-form-row--2" style="gap:8px">
+                <input id="sol-inicio" type="date" class="sp-input">
+                <input id="sol-fim"    type="date" class="sp-input">
+              </div>
+            </div>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-label">Descrição</label>
+            <textarea id="sol-desc" class="sp-textarea" placeholder="Descreva sua solicitação..."></textarea>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="enviarSolicitacao()">
+            <span class="material-symbols-rounded">send</span> Enviar
+          </button>
+        </div>
+
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px">
+            <span class="sp-card__title">Minhas Solicitações</span>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Tipo</th><th>Período</th><th>Descrição</th><th>Status</th><th>Obs. RH</th></tr></thead>
+              <tbody id="tbody-minhas-sol">
+                <tr><td colspan="5" style="text-align:center;color:#aaa;padding:24px">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ JUSTIFICATIVAS ══════ -->
+      <div class="sp-section" id="sec-justificativas">
+        <div class="sp-card">
+          <div class="sp-card__header">
+            <span class="sp-card__title">Nova Justificativa</span>
+          </div>
+          <div class="sp-form-row sp-form-row--2" style="margin-bottom:12px">
+            <div class="sp-form-group">
+              <label class="sp-label">Data de Referência</label>
+              <input id="just-data" type="date" class="sp-input">
+            </div>
+            <div class="sp-form-group">
+              <label class="sp-label">Anexo (PDF/PNG/JPG)</label>
+              <input id="just-anexo" type="file" class="sp-input" accept=".pdf,.png,.jpg,.jpeg"
+                style="padding:5px">
+            </div>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-label">Motivo *</label>
+            <textarea id="just-motivo" class="sp-textarea" placeholder="Descreva o motivo da ausência ou atraso..."></textarea>
+          </div>
+          <button class="sp-btn sp-btn--primary" onclick="enviarJustificativa()">
+            <span class="material-symbols-rounded">send</span> Enviar
+          </button>
+        </div>
+
+        <div class="sp-card" style="padding:0;overflow:hidden">
+          <div class="sp-card__header" style="padding:16px 20px">
+            <span class="sp-card__title">Minhas Justificativas</span>
+          </div>
+          <div class="sp-table-wrap">
+            <table class="sp-table">
+              <thead><tr><th>Data Ref.</th><th>Motivo</th><th>Anexo</th><th>Status</th><th>Obs. RH</th></tr></thead>
+              <tbody id="tbody-minhas-just">
+                <tr><td colspan="5" style="text-align:center;color:#aaa;padding:24px">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ NOTIFICAÇÕES ══════ -->
+      <div class="sp-section" id="sec-notificacoes">
+        <div id="lista-notificacoes">
+          <div class="sp-empty">
+            <i class="material-symbols-rounded">notifications_none</i>
+            <p>Carregando notificações...</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="sp-toasts"></div>
+
+<script src="/static/js/api.js"></script>
+<script>
+// ── Guard funcionário ──────────────────────────────────────
+(function() {
+  if (!SP.guardFunc()) { /* redirecionado */ }
+  const t = localStorage.getItem('sp_token_func');
+  localStorage.setItem('sp_token', t);
+})();
+
+// ── Init ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('sp_func_user') || '{}');
+  document.getElementById('sb-nome').textContent   = user.nome  || 'Funcionário';
+  document.getElementById('sb-avatar').textContent = (user.nome || 'F')[0].toUpperCase();
+
+  const now = new Date();
+  document.getElementById('hist-mes').value = now.getMonth() + 1;
+  document.getElementById('hist-ano').value = now.getFullYear();
+
+  SP.iniciarRelogio(
+    document.getElementById('relogio'),
+    document.getElementById('data-hoje')
+  );
+  SP.initSidebar();
+  SP.initHamburger();
+  SP.atualizarNotifBadge(document.getElementById('notif-badge'), true);
+
+  carregarPontoHoje();
+  carregarMeuPerfil();
+  carregarMeusHolerites();
+  carregarMeusBeneficios();
+  carregarMinhasSolicitacoes();
+  carregarMinhasJustificativas();
+  carregarMinhasNotificacoes();
+  carregarHistorico();
+});
+
+async function carregarMeuPerfil() {
+  try {
+    const d = await SP.api('GET', '/meu-perfil');
+    document.getElementById('sb-cargo').textContent = d.cargo || '';
+  } catch (_) {}
+}
+
+// ── Ponto ──────────────────────────────────────────────────
+async function carregarPontoHoje() {
+  await SP.atualizarPontoHoje('tbody-ponto-hoje');
+}
+
+async function baterPonto(tipo) {
+  try {
+    const data = await SP.registrarPonto(tipo);
+    SP.toast(`${data.tipo_label} registrada às ${data.hora}`, 'ok');
+    carregarPontoHoje();
+  } catch (_) {}
+}
+
+// ── Histórico ──────────────────────────────────────────────
+async function carregarHistorico() {
+  const mes = document.getElementById('hist-mes').value;
+  const ano = document.getElementById('hist-ano').value;
+  const tbody = document.getElementById('tbody-historico');
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Carregando...</td></tr>`;
+  try {
+    const d = await SP.api('GET', `/meu-historico?mes=${mes}&ano=${ano}`);
+    const lista = d.dias || [];
+    document.getElementById('res-dias').textContent   = d.resumo?.dias_trabalhados || 0;
+    document.getElementById('res-horas').textContent  = d.resumo?.horas_totais    || '0h';
+    document.getElementById('res-extras').textContent = d.resumo?.horas_extras    || '0h';
+    document.getElementById('res-faltas').textContent = d.resumo?.faltas          || 0;
+
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Sem registros neste período</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(r => `
+      <tr>
+        <td>${SP.dataBR(r.data)} <small style="color:#aaa">${r.dia_semana || ''}</small></td>
+        <td>${r.entrada        || '—'}</td>
+        <td>${r.saida_almoco   || '—'}</td>
+        <td>${r.retorno_almoco || '—'}</td>
+        <td>${r.saida          || '—'}</td>
+        <td>${r.total_horas    || '—'}</td>
+        <td>${SP.spPilula(r.status || 'ausente')}</td>
+      </tr>`).join('');
+  } catch (e) { SP.toast(e.message, 'err'); }
+}
+
+// ── Holerites ──────────────────────────────────────────────
+async function carregarMeusHolerites() {
+  try {
+    const d = await SP.api('GET', '/meus-holerites');
+    const tbody = document.getElementById('tbody-meus-holerites');
+    const lista = d.holerites || [];
+    const meses = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#aaa;padding:24px">Nenhum holerite disponível</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(h => `
+      <tr>
+        <td>${meses[h.mes]}/${h.ano}</td>
+        <td>${SP.brl(h.salario_bruto)}</td>
+        <td>${SP.brl(h.inss)}</td>
+        <td>${SP.brl(h.irrf)}</td>
+        <td>${SP.brl(h.total_beneficios)}</td>
+        <td><b>${SP.brl(h.salario_liquido)}</b></td>
+        <td>
+          <a href="/api/holerites/${h.id}/pdf" target="_blank"
+             class="sp-btn sp-btn--outline sp-btn--sm sp-btn--icon">
+            <span class="material-symbols-rounded">picture_as_pdf</span>
+          </a>
+        </td>
+      </tr>`).join('');
+  } catch (_) {}
+}
+
+// ── Benefícios ─────────────────────────────────────────────
+const iconeBeneficio = {
+  'Vale Refeição':    '🍽️',
+  'Vale Alimentação': '🛒',
+  'Plano de Saúde':   '❤️',
+  'Plano Odontológico': '🦷',
+  'Vale Transporte':  '🚌',
+  'Seguro de Vida':   '🛡️',
+};
+
+async function carregarMeusBeneficios() {
+  try {
+    const d = await SP.api('GET', '/meus-beneficios');
+    const grid = document.getElementById('meus-beneficios-grid');
+    const lista = d.beneficios || [];
+    if (!lista.length) {
+      grid.innerHTML = `<div class="sp-empty"><i class="material-symbols-rounded">redeem</i><p>Nenhum benefício ativo</p></div>`;
+      return;
+    }
+    grid.innerHTML = lista.map(b => `
+      <div class="sp-beneficio-card">
+        <div class="sp-beneficio-card__icon">${iconeBeneficio[b.nome] || '🎁'}</div>
+        <div>
+          <div class="sp-beneficio-card__nome">${b.nome}</div>
+          <div class="sp-beneficio-card__valor">${SP.brl(b.valor)}/mês</div>
+        </div>
+      </div>`).join('');
+  } catch (_) {}
+}
+
+// ── Solicitações ───────────────────────────────────────────
+async function enviarSolicitacao() {
+  const tipo  = document.getElementById('sol-tipo').value;
+  const desc  = document.getElementById('sol-desc').value.trim();
+  const ini   = document.getElementById('sol-inicio').value;
+  const fim   = document.getElementById('sol-fim').value;
+  try {
+    await SP.api('POST', '/minhas-solicitacoes', {
+      tipo, descricao: desc, data_inicio: ini, data_fim: fim
+    });
+    SP.toast('Solicitação enviada!', 'ok');
+    document.getElementById('sol-desc').value   = '';
+    document.getElementById('sol-inicio').value = '';
+    document.getElementById('sol-fim').value    = '';
+    carregarMinhasSolicitacoes();
+  } catch (e) { SP.toast(e.message, 'err'); }
+}
+
+async function carregarMinhasSolicitacoes() {
+  try {
+    const d = await SP.api('GET', '/minhas-solicitacoes');
+    const tbody = document.getElementById('tbody-minhas-sol');
+    const lista = d.solicitacoes || [];
+    const tipoLabel = { ferias: 'Férias', abono: 'Abono', adiantamento: 'Adiantamento', outros: 'Outros' };
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#aaa;padding:24px">Nenhuma solicitação</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(s => `
+      <tr>
+        <td>${tipoLabel[s.tipo] || s.tipo}</td>
+        <td>${SP.dataBR(s.data_inicio)} → ${SP.dataBR(s.data_fim)}</td>
+        <td>${s.descricao || '—'}</td>
+        <td>${SP.spPilula(s.status)}</td>
+        <td>${s.obs_rh || '—'}</td>
+      </tr>`).join('');
+  } catch (_) {}
+}
+
+// ── Justificativas ─────────────────────────────────────────
+async function enviarJustificativa() {
+  const data   = document.getElementById('just-data').value;
+  const motivo = document.getElementById('just-motivo').value.trim();
+  const anexo  = document.getElementById('just-anexo').files[0];
+  if (!data || !motivo) { SP.toast('Data e motivo são obrigatórios', 'warn'); return; }
+  try {
+    const fd = new FormData();
+    fd.append('data_ref', data);
+    fd.append('motivo', motivo);
+    if (anexo) fd.append('anexo', anexo);
+    await SP.upload('/minhas-justificativas', fd);
+    SP.toast('Justificativa enviada!', 'ok');
+    document.getElementById('just-data').value   = '';
+    document.getElementById('just-motivo').value = '';
+    document.getElementById('just-anexo').value  = '';
+    carregarMinhasJustificativas();
+  } catch (e) { SP.toast(e.message, 'err'); }
+}
+
+async function carregarMinhasJustificativas() {
+  try {
+    const d = await SP.api('GET', '/minhas-justificativas');
+    const tbody = document.getElementById('tbody-minhas-just');
+    const lista = d.justificativas || [];
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#aaa;padding:24px">Nenhuma justificativa</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map(j => `
+      <tr>
+        <td>${SP.dataBR(j.data_ref)}</td>
+        <td>${j.motivo}</td>
+        <td>${j.anexo_path
+          ? `<a href="/static/${j.anexo_path}" target="_blank" class="sp-btn sp-btn--outline sp-btn--sm">
+               <span class="material-symbols-rounded">attach_file</span> Ver
+             </a>` : '—'}</td>
+        <td>${SP.spPilula(j.status)}</td>
+        <td>${j.obs_rh || '—'}</td>
+      </tr>`).join('');
+  } catch (_) {}
+}
+
+// ── Notificações ───────────────────────────────────────────
+async function carregarMinhasNotificacoes() {
+  try {
+    const d = await SP.api('GET', '/minhas-notificacoes');
+    const wrap = document.getElementById('lista-notificacoes');
+    const lista = d.notificacoes || [];
+    if (!lista.length) {
+      wrap.innerHTML = `<div class="sp-empty"><i class="material-symbols-rounded">notifications_none</i><p>Sem notificações</p></div>`;
+      return;
+    }
+    wrap.innerHTML = lista.map(n => `
+      <div class="sp-card" style="margin-bottom:10px;border-left:4px solid ${n.lida ? '#ccc' : 'var(--moss)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b style="color:var(--cafe)">${n.titulo}</b>
+          <small style="color:#aaa">${new Date(n.criado_em).toLocaleString('pt-BR')}</small>
+        </div>
+        <p style="font-size:13.5px;color:#555">${n.mensagem || ''}</p>
+        ${!n.lida ? `<button class="sp-btn sp-btn--outline sp-btn--sm" style="margin-top:8px"
+          onclick="marcarLida(${n.id}, this)">Marcar como lida</button>` : ''}
+      </div>`).join('');
+  } catch (_) {}
+}
+
+async function marcarLida(id, btn) {
+  try {
+    await SP.api('PUT', `/minhas-notificacoes/${id}/lida`);
+    btn.closest('.sp-card').style.borderLeftColor = '#ccc';
+    btn.remove();
+    SP.atualizarNotifBadge(document.getElementById('notif-badge'), true);
+  } catch (_) {}
+}
+</script>
+</body>
+</html>
